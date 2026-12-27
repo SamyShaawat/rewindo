@@ -7,7 +7,7 @@ An Odoo Point of Sale add-on that lets the cashier match a sale to an instant ba
 
 **In development, not usable yet.**
 
-Work happens on the `20.0` branch first; this branch follows when the module is ported.
+Work happens on the `20.0` branch first; each change is then ported to this branch.
 
 ## How it will work
 
@@ -30,13 +30,13 @@ Work happens on the `20.0` branch first; this branch follows when the module is 
 |---|---|---|
 | 20.0 | `20.0` (reference) | In development |
 | 19.0 | `19.0` | Planned |
-| 18.0 | `18.0` (this branch) | Planned |
+| 18.0 | `18.0` (this branch) | In development |
 
 ## Install
 
-These steps are valid after the first release; there is no module to install yet.
+These steps are valid after the first release; the module is still in development.
 
-The repository will hold one module, the folder `pos_transfer_verification/`. It needs only Odoo's Point of Sale app. Clone the branch for your Odoo version, add the clone (the repository root, not the module folder) to `addons_path`, update the apps list and install the module.
+The repository holds one module, the folder `pos_transfer_verification/`. It needs only Odoo's Point of Sale app. Clone the branch for your Odoo version, add the clone (the repository root, not the module folder) to `addons_path`, update the apps list and install the module.
 
 ```bash
 git clone --branch <version> https://github.com/SamyShaawat/weslet.git /path/to/extra-addons/weslet
