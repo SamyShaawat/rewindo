@@ -1,0 +1,87 @@
+name: ci
+
+on:
+  pull_request:
+    branches: ["18.0", "19.0", "20.0"]
+  push:
+    branches: ["18.0", "19.0", "20.0"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: pre-commit
+        run: pipx run pre-commit run --all-files --show-diff-on-failure
+      - name: Public-safety check
+        run: |
+          python3 scripts/check_public_safe.py --self-test
+          python3 scripts/check_public_safe.py
+
+  tests:
+    name: tests (${{ github.base_ref || github.ref_name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The Odoo version is the PR's base branch, or the pushed branch.
+      ODOO_VERSION: ${{ github.base_ref || github.ref_name }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U odoo"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Look for the module
+        id: module
+        run: |
+          if [ -d pos_transfer_verification ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::module not added yet"
+          fi
+      - name: Build the test image (official Odoo image, Chrome and websocket-client for the browser tours)
+        if: steps.module.outputs.present == 'true'
+        run: |
+          docker build --pull -t odoo-tours - <<EOF
+          FROM odoo:$ODOO_VERSION
+          USER root
+          ADD https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb /tmp/chrome.deb
+          RUN chmod 644 /tmp/chrome.deb && apt-get update \
+              && apt-get install -y --no-install-recommends /tmp/chrome.deb python3-websocket \
+              && rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
+          USER odoo
+          EOF
+      - name: Install the module and run its tests
+        if: steps.module.outputs.present == 'true'
+        shell: bash  # pipefail, so a failed docker run is not hidden by tee
+        run: |
+          modules=pos_transfer_verification
+          if [ "$ODOO_VERSION" = "20.0" ]; then modules=$modules,pos_stock; fi
+          # Odoo exits 0 even when tests fail, so the log is checked too.
+          docker run --rm --network host --shm-size=1g \
+            -e HOST=127.0.0.1 -e USER=odoo -e PASSWORD=odoo \
+            -v "$GITHUB_WORKSPACE":/mnt/extra-addons:ro \
+            odoo-tours odoo \
+            -d ci -i "$modules" --without-demo=all \
+            --test-tags /pos_transfer_verification --http-port=8069 \
+            --stop-after-init 2>&1 | tee odoo.log
+          # A summary line with at least one test must be there.
+          grep -E "[0-9]+ failed, [0-9]+ error\(s\) of [1-9][0-9]* tests" odoo.log
+          if grep -E "[1-9][0-9]* failed|, [1-9][0-9]* error\(s\)" odoo.log; then exit 1; fi
+          if grep -E "pos_transfer_verification.*: skipped " odoo.log; then exit 1; fi
