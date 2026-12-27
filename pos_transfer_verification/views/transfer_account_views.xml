@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="transfer_account_view_list" model="ir.ui.view">
+        <field name="name">pos.transfer.account.list</field>
+        <field name="model">pos.transfer.account</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="format_id"/>
+                <field name="last_digits"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="auto_limit"/>
+                <field name="last_seen"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="transfer_account_view_form" model="ir.ui.view">
+        <field name="name">pos.transfer.account.form</field>
+        <field name="model">pos.transfer.account</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_new_secret" type="object" string="New Phone Secret"
+                        confirm="The phone's current secret stops working. Continue?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="journal_id"/>
+                            <field name="format_id"/>
+                            <field name="last_digits"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="auto_limit"/>
+                            <field name="window_minutes"/>
+                            <field name="silent_minutes"/>
+                            <field name="last_seen"/>
+                            <field name="last_error" invisible="not last_error"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_transfer_account" model="ir.actions.act_window">
+        <field name="name">Receiving Accounts</field>
+        <field name="res_model">pos.transfer.account</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_transfer_account" parent="point_of_sale.menu_point_config_product"
+        action="action_transfer_account" sequence="30" groups="group_transfer_owner"/>
+</odoo>
