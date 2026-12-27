@@ -1,11 +1,13 @@
 # Weslet (وصلت, "it arrived")
 
-[![ci](https://github.com/SamyShaawat/weslet/actions/workflows/ci.yml/badge.svg?branch=20.0)](https://github.com/SamyShaawat/weslet/actions/workflows/ci.yml)
-![License: LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue.svg) ![Odoo 20.0](https://img.shields.io/badge/odoo-20.0-875a7b.svg) [![Support](https://img.shields.io/badge/support-issues-blue.svg)](SUPPORT.md) [![Security](https://img.shields.io/badge/security-policy-green.svg)](SECURITY.md) [![Contributing](https://img.shields.io/badge/contributing-guide-lightgrey.svg)](CONTRIBUTING.md)
+[![ci](https://github.com/SamyShaawat/weslet/actions/workflows/ci.yml/badge.svg?branch=18.0)](https://github.com/SamyShaawat/weslet/actions/workflows/ci.yml)
+![License: LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue.svg) ![Odoo 18.0](https://img.shields.io/badge/odoo-18.0-875a7b.svg) [![Support](https://img.shields.io/badge/support-issues-blue.svg)](SUPPORT.md) [![Security](https://img.shields.io/badge/security-policy-green.svg)](SECURITY.md) [![Contributing](https://img.shields.io/badge/contributing-guide-lightgrey.svg)](CONTRIBUTING.md)
 
 An Odoo Point of Sale add-on that lets the cashier match a sale to an instant bank transfer (such as InstaPay) that the shop's bank reported.
 
 **In development, not usable yet.**
+
+Work happens on the `20.0` branch first; this branch follows when the module is ported.
 
 ## How it will work
 
@@ -26,9 +28,9 @@ An Odoo Point of Sale add-on that lets the cashier match a sale to an instant ba
 
 | Odoo | Branch | Status |
 |---|---|---|
-| 20.0 | `20.0` (reference) (this branch) | In development |
+| 20.0 | `20.0` (reference) | In development |
 | 19.0 | `19.0` | Planned |
-| 18.0 | `18.0` | Planned |
+| 18.0 | `18.0` (this branch) | Planned |
 
 ## Install
 
