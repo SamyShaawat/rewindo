@@ -1,0 +1,26 @@
+name: Feature request
+description: Something the module should do or show.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste real bank messages.** Issues are public. Use made-up values.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem at the till or in the back office
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like to happen
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: Odoo version you need it on
+      multiple: true
+      options: ["20.0", "19.0", "18.0"]
