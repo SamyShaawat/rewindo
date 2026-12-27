@@ -1,6 +1,6 @@
 # Weslet: developer guide
 
-The module is not written yet. This guide covers how to work on the repository.
+The module is in development, not usable yet. This guide covers how to work on the repository.
 
 ## Branches
 
@@ -20,7 +20,7 @@ Keep one clone inside each Odoo source checkout, on the branch of the same versi
 git clone --branch <version> https://github.com/SamyShaawat/weslet.git odoo-<version>/addons/weslet
 ```
 
-The module will be the folder `pos_transfer_verification/` inside the clone, so add the clone itself (not the module folder) to `addons_path`.
+The module is the folder `pos_transfer_verification/` inside the clone, so add the clone itself (not the module folder) to `addons_path`.
 
 ## Running the tests
 
