@@ -1,4 +1,4 @@
-# Weslet (وصلت, "it arrived")
+# Weslet
 
 [![ci](https://github.com/SamyShaawat/weslet/actions/workflows/ci.yml/badge.svg?branch=18.0)](https://github.com/SamyShaawat/weslet/actions/workflows/ci.yml)
 ![License: LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue.svg) ![Odoo 18.0](https://img.shields.io/badge/odoo-18.0-875a7b.svg) [![Support](https://img.shields.io/badge/support-issues-blue.svg)](SUPPORT.md) [![Security](https://img.shields.io/badge/security-policy-green.svg)](SECURITY.md) [![Contributing](https://img.shields.io/badge/contributing-guide-lightgrey.svg)](CONTRIBUTING.md)
