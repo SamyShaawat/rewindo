@@ -1,6 +1,8 @@
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
+from .template import check_template
+
 
 class PosTransferBankFormat(models.Model):
     _name = 'pos.transfer.bank.format'
@@ -22,6 +24,17 @@ class PosTransferBankFormat(models.Model):
     def _compute_has_reference(self):
         for bank_format in self:
             bank_format.has_reference = '{reference}' in (bank_format.template or '')
+
+    @api.constrains('template')
+    def _check_template(self):
+        for bank_format in self:
+            try:
+                check_template(bank_format.template)
+            except ValueError:
+                raise ValidationError(self.env._(
+                    "Invalid message template. Use {amount} and {account} once "
+                    "each, {sender}, {reference} and {when} at most once, with "
+                    "text between any two, in at most 1,000 characters.")) from None
 
     @api.model_create_multi
     def create(self, vals_list):
