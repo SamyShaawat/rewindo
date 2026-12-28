@@ -15,7 +15,7 @@ PRIVATE = re.compile(
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)*\.[A-Za-z]{2,}")
 DIGITS = re.compile(r"\d{9,}")
 # Made-up test references go here.
-ALLOWED_DIGITS = {"100000000001", "100000000002"}
+ALLOWED_DIGITS = set()
 
 
 def check(root, paths):

@@ -1,6 +1,0 @@
-id,name,model_id,group_id/id,operation,domain
-access_pos_transfer_account_owner,pos.transfer.account owner,pos.transfer.account,pos_transfer_verification.group_transfer_owner,crud,
-rule_pos_transfer_account_company,Transfer account company,pos.transfer.account,,crud,"[('company_id', 'in', company_ids)]"
-access_pos_transfer_bank_format_owner,pos.transfer.bank.format owner,pos.transfer.bank.format,pos_transfer_verification.group_transfer_owner,crud,
-rule_pos_transfer_bank_format_read,Bank format company read,pos.transfer.bank.format,,r,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-rule_pos_transfer_bank_format_change,Bank format company change,pos.transfer.bank.format,,cud,"[('company_id', 'in', company_ids)]"

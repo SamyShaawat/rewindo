@@ -50,7 +50,7 @@ jobs:
       - name: Look for the module
         id: module
         run: |
-          if [ -d pos_transfer_verification ]; then
+          if [ -d rewindo ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::module not added yet"
@@ -71,17 +71,15 @@ jobs:
         if: steps.module.outputs.present == 'true'
         shell: bash  # pipefail, so a failed docker run is not hidden by tee
         run: |
-          modules=pos_transfer_verification
-          if [ "$ODOO_VERSION" = "20.0" ]; then modules=$modules,pos_stock; fi
           # Odoo exits 0 even when tests fail, so the log is checked too.
           docker run --rm --network host --shm-size=1g \
             -e HOST=127.0.0.1 -e USER=odoo -e PASSWORD=odoo \
             -v "$GITHUB_WORKSPACE":/mnt/extra-addons:ro \
             odoo-tours odoo \
-            -d ci -i "$modules" --without-demo=all \
-            --test-tags /pos_transfer_verification --http-port=8069 \
+            -d ci -i rewindo --without-demo=all \
+            --test-tags /rewindo --http-port=8069 \
             --stop-after-init 2>&1 | tee odoo.log
           # A summary line with at least one test must be there.
           grep -E "[0-9]+ failed, [0-9]+ error\(s\) of [1-9][0-9]* tests" odoo.log
           if grep -E "[1-9][0-9]* failed|, [1-9][0-9]* error\(s\)" odoo.log; then exit 1; fi
-          if grep -E "pos_transfer_verification.*: skipped " odoo.log; then exit 1; fi
+          if grep -E "rewindo.*: skipped " odoo.log; then exit 1; fi
