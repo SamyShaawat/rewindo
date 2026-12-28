@@ -4,10 +4,10 @@ The module is in development and not usable yet.
 
 ## Where to ask
 
-- **Question, idea or bug:** open an [issue](https://github.com/SamyShaawat/weslet/issues/new/choose).
+- **Question, idea or bug:** open an [issue](https://github.com/SamyShaawat/rewindo/issues/new/choose).
 - **Security problem:** do not open an issue. Follow [SECURITY.md](SECURITY.md).
 
-**Never post real bank messages** or personal data. Use made-up values.
+**Never post real business data, personal data or credentials.** Use made-up values.
 
 ## Supported versions
 

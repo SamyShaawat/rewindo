@@ -1,4 +1,4 @@
-# Weslet: developer guide
+# Rewindo: developer guide
 
 The module is in development, not usable yet. This guide covers how to work on the repository.
 
@@ -17,22 +17,22 @@ Changes are made on `20.0` first and ported with one pull request per version. S
 Keep one clone inside each Odoo source checkout, on the branch of the same version:
 
 ```bash
-git clone --branch <version> https://github.com/SamyShaawat/weslet.git odoo-<version>/addons/weslet
+git clone --branch <version> https://github.com/SamyShaawat/rewindo.git odoo-<version>/addons/rewindo
 ```
 
-The module is the folder `pos_transfer_verification/` inside the clone, so add the clone itself (not the module folder) to `addons_path`.
+The module will be the folder `rewindo/` inside the clone, so add the clone itself (not the module folder) to `addons_path`.
 
 ## Running the tests
 
 From the Odoo checkout, with a throwaway database and a free port:
 
 ```bash
-./odoo-bin -c odoo.conf --addons-path=addons/weslet,addons,odoo/addons -d <db> \
-  -i pos_transfer_verification --test-tags /pos_transfer_verification \
+./odoo-bin -c odoo.conf --addons-path=addons/rewindo,addons,odoo/addons -d <db> \
+  -i rewindo --test-tags /rewindo \
   --http-port=<port> --stop-after-init
 ```
 
-On 20.0 install `pos_transfer_verification,pos_stock`. Success is `0 failed, 0 error(s)`; Odoo exits 0 even when tests fail, so read that line.
+Success is `0 failed, 0 error(s)`; Odoo exits 0 even when tests fail, so read that line.
 
 ## Version differences
 

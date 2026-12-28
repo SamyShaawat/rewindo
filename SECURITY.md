@@ -4,7 +4,7 @@
 
 Report it privately: open the repository's **Security** tab, then **Report a vulnerability** (GitHub private vulnerability reporting). Do not open a public issue.
 
-Never include real bank messages, account numbers or secrets. Use made-up values.
+Never post business data or credentials publicly. Use made-up values.
 
 ## Supported versions
 
