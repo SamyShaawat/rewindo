@@ -1,13 +1,13 @@
-# Contributing to Weslet
+# Contributing to Rewindo
 
-Be kind: see the [Code of Conduct](CODE_OF_CONDUCT.md). Setup is in the [developer guide](docs/developer-guide.md). Bugs and ideas go to [Issues](https://github.com/SamyShaawat/weslet/issues), security reports to [SECURITY.md](SECURITY.md).
+Be kind: see the [Code of Conduct](CODE_OF_CONDUCT.md). Setup is in the [developer guide](docs/developer-guide.md). Bugs and ideas go to [Issues](https://github.com/SamyShaawat/rewindo/issues), security reports to [SECURITY.md](SECURITY.md).
 
-**Never post real bank messages, names, account numbers, references or balances** in issues, pull requests, code or tests. Use made-up values.
+**Never post real business data, personal data or credentials** in issues, pull requests, code or tests. Use made-up values.
 
 ## Branches and pull requests
 
 - One branch per Odoo version: `20.0` (reference), `19.0`, `18.0`. Changes reach them only through pull requests.
-- Branch from the version you are changing and name it `<type>/<series>-<topic>`, for example `fix/20.0-matching`.
+- Branch from the version you are changing and name it `<type>/<series>-<topic>`, for example `fix/20.0-undo-preview`.
 - Fill in the pull request template. CI must pass before merge.
 - Changes are made on `20.0` first, then ported with one pull request per version. Mark version differences with a `# PORT:` comment.
 - Outside contributors sign off each commit (`git commit -s`, [Developer Certificate of Origin](https://developercertificate.org/)).
