@@ -1,3 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_pos_transfer_account_owner,pos.transfer.account owner,model_pos_transfer_account,group_transfer_owner,1,1,1,1
-access_pos_transfer_bank_format_owner,pos.transfer.bank.format owner,model_pos_transfer_bank_format,group_transfer_owner,1,1,1,1
