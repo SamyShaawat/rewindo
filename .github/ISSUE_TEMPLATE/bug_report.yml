@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Do not paste real bank messages.** Issues are public. Replace names, account digits,
-        references, amounts and balances with made-up values, in text and in screenshots.
+        **Do not paste real business data or credentials.** Issues are public. Replace names,
+        amounts and other values with made-up ones, in text and in screenshots.
   - type: dropdown
     id: version
     attributes:
@@ -37,5 +37,5 @@ body:
     attributes:
       label: Privacy
       options:
-        - label: This report contains no real bank message or personal data.
+        - label: This report contains no real business data, personal data or credentials.
           required: true
