@@ -9,6 +9,7 @@
     'data': [
         'security/groups.xml',
         'security/ir.access.csv',  # PORT: ir.model.access.csv and ir.rule on 19.0/18.0.
+        'data/bank_formats.xml',
         'views/bank_format_views.xml',
         'views/transfer_account_views.xml',
         'views/pos_payment_method_views.xml',
