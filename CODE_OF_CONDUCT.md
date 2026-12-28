@@ -36,7 +36,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement through GitHub: contact [@SamyShaawat](https://github.com/SamyShaawat) privately by opening a [private security advisory](https://github.com/SamyShaawat/weslet/security/advisories/new) marked as a conduct report, or through the contact details on that GitHub profile. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement through GitHub: contact [@SamyShaawat](https://github.com/SamyShaawat) privately by opening a [private security advisory](https://github.com/SamyShaawat/rewindo/security/advisories/new) marked as a conduct report, or through the contact details on that GitHub profile. All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

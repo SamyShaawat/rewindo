@@ -5,11 +5,11 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Do not paste real bank messages.** Issues are public. Use made-up values.
+        **Do not paste real business data or credentials.** Issues are public. Use made-up values.
   - type: textarea
     id: problem
     attributes:
-      label: The problem at the till or in the back office
+      label: The problem you ran into
     validations:
       required: true
   - type: textarea

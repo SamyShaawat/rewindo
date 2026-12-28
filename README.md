@@ -1,9 +1,9 @@
-# Weslet
+# Rewindo
 
-[![ci](https://github.com/SamyShaawat/weslet/actions/workflows/ci.yml/badge.svg?branch=19.0)](https://github.com/SamyShaawat/weslet/actions/workflows/ci.yml)
+[![ci](https://github.com/SamyShaawat/rewindo/actions/workflows/ci.yml/badge.svg?branch=19.0)](https://github.com/SamyShaawat/rewindo/actions/workflows/ci.yml)
 ![License: LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue.svg) ![Odoo 19.0](https://img.shields.io/badge/odoo-19.0-875a7b.svg) [![Support](https://img.shields.io/badge/support-issues-blue.svg)](SUPPORT.md) [![Security](https://img.shields.io/badge/security-policy-green.svg)](SECURITY.md) [![Contributing](https://img.shields.io/badge/contributing-guide-lightgrey.svg)](CONTRIBUTING.md)
 
-An Odoo Point of Sale add-on that lets the cashier match a sale to an instant bank transfer (such as InstaPay) that the shop's bank reported.
+Rewindo is an undo button for big mistakes in Odoo. Import the wrong file or change hundreds of records at once, then put the old values back.
 
 **In development, not usable yet.**
 
@@ -11,36 +11,34 @@ Work happens on the `20.0` branch first; each change is then ported to this bran
 
 ## How it will work
 
-1. The customer pays the shop by instant bank transfer.
-2. The bank sends a "money received" SMS to the shop's Android phone, which forwards it to Odoo.
-3. At the till, the cashier picks the matching transfer for the sale.
-4. The server lets each transfer pay only one order. The owner handles exceptions.
-5. Later, the bank statement confirms that the money arrived.
+1. Rewindo records imports and bulk edits as they happen.
+2. Before undoing, you see a preview of what will change.
+3. Values that were changed again later are kept, unless you choose otherwise.
+4. It works with your normal Odoo permissions.
 
 ## What it does not do
 
-- An SMS alert is a signal that money arrived, not proof. The bank statement is the confirmation.
-- It does not move money, take payments or connect to your bank account.
-- It does not connect to InstaPay. It reads the SMS alerts your bank already sends.
-- It does not rely on a receipt or screenshot shown by the customer.
+- It cannot undo sent emails, confirmed invoices, stock moves or automatic actions that already ran.
+- It only covers changes made after it is installed.
+- It does not restore deleted records. That is planned for a later version.
 
 ## Versions
 
 | Odoo | Branch | Status |
 |---|---|---|
-| 20.0 | `20.0` (reference) | In development |
-| 19.0 | `19.0` (this branch) | In development |
+| 20.0 | `20.0` (reference) | Planned |
+| 19.0 | `19.0` (this branch) | Planned |
 | 18.0 | `18.0` | Planned |
 
 ## Install
 
 These steps are valid after the first release; the module is still in development.
 
-The repository holds one module, the folder `pos_transfer_verification/`. It needs only Odoo's Point of Sale app. Clone the branch for your Odoo version, add the clone (the repository root, not the module folder) to `addons_path`, update the apps list and install the module.
+The repository will hold one module, the folder `rewindo/`. Clone the branch for your Odoo version, add the clone (the repository root, not the module folder) to `addons_path`, update the apps list and install the module.
 
 ```bash
-git clone --branch <version> https://github.com/SamyShaawat/weslet.git /path/to/extra-addons/weslet
-# odoo.conf: addons_path = ...,/path/to/extra-addons/weslet
+git clone --branch <version> https://github.com/SamyShaawat/rewindo.git /path/to/extra-addons/rewindo
+# odoo.conf: addons_path = ...,/path/to/extra-addons/rewindo
 ```
 
 ## Documentation
@@ -52,10 +50,12 @@ git clone --branch <version> https://github.com/SamyShaawat/weslet.git /path/to/
 
 Every change is a pull request against the version branch. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Questions and bugs: [SUPPORT.md](SUPPORT.md). Vulnerabilities: [SECURITY.md](SECURITY.md).
 
+Earlier bank transfer code is on the `archive/instapay-*` branches and is not maintained.
+
 ## License
 
 LGPL-3, see [LICENSE](LICENSE). Author: Samy Mostafa Shaawat.
 
 ## Independence
 
-Weslet is an independent project. It is not affiliated with or endorsed by InstaPay, any bank, or Odoo S.A. All trademarks belong to their owners.
+Rewindo is an independent project. It is not affiliated with or endorsed by Odoo S.A. All trademarks belong to their owners.
