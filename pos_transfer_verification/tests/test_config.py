@@ -121,15 +121,15 @@ class TestConfig(AccountTestInvoicingCommon):
         self.assertEqual(method[PROVIDER], 'bank_transfer_alert')
 
     def test_method_refuses_other_company_account(self):
-        account_b = self.env['pos.transfer.account'].sudo().create({
+        other = self.env['pos.transfer.account'].sudo().create({
             'name': 'Other shop', 'last_digits': '0043',
             'company_id': self.owner_b.company_id.id,
         })
         with self.assertRaises(UserError):
-            self._method(transfer_account_id=account_b.id)
+            self._method(transfer_account_id=other.id)
         method = self._method(transfer_account_id=self.account.id)
         with self.assertRaises(UserError):
-            method.write({'transfer_account_id': account_b.id})
+            method.with_user(self.admin).write({'transfer_account_id': other.id})
 
     def test_builtin_cannot_be_set_by_rpc(self):
         formats = self.env['pos.transfer.bank.format']
