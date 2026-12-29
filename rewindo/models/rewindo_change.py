@@ -8,7 +8,15 @@ class RewindoChange(models.Model):
 
     user_id = fields.Many2one("res.users", string="User", required=True, index=True)
     company_id = fields.Many2one("res.company", string="Company", required=True)
-    kind = fields.Selection([("import", "Import")], required=True)
+    kind = fields.Selection(
+        [
+            ("import", "Import"),
+            ("edit", "Bulk edit"),
+            ("archive", "Bulk archive"),
+            ("unarchive", "Bulk unarchive"),
+        ],
+        required=True,
+    )
     model_name = fields.Char(string="Model", required=True)
     import_ref = fields.Integer(string="Import Reference", index=True)
     file_name = fields.Char()
