@@ -47,5 +47,5 @@ class RewindoDataSet(DataSet):
         env = request.env(context=context)
         with recording(env, model) as rec:
             result = call()
-            rec.save(env, kind)
+            rec.save(kind)
             return result

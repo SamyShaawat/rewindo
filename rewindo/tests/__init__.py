@@ -4,5 +4,6 @@ from . import (
     test_import_tours,
     test_record_bulk_edit,
     test_record_import,
+    test_recorder,
     test_rules,
 )

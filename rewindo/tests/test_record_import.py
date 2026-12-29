@@ -5,7 +5,7 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from ..models import base_import
-from ..models.recorder import current_recorder, snapshot
+from ..models.recorder import current_recorder, snapshots
 from .common import (
     OPTIONS,
     PARTNER_MANAGER_GROUPS,
@@ -284,7 +284,7 @@ class TestRecordImport(TransactionCase):
         )
         cron.with_context(lang="fr_FR").name = "RW tache"
         self.assertEqual(
-            snapshot(cron.with_context(lang="fr_FR"), "name"),
+            snapshots(cron.with_context(lang="fr_FR"), "name")[cron.id],
             {"en_US": "RW job", "fr_FR": "RW tache"},
         )
 
