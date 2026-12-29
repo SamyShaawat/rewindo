@@ -1,1 +1,1 @@
-from . import test_record_import
+from . import test_change_access, test_record_import, test_rules
