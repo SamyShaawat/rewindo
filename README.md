@@ -16,11 +16,20 @@ Work happens on the `20.0` branch first; each change is then ported to this bran
 3. Values that were changed again later are kept, unless you choose otherwise.
 4. It works with your normal Odoo permissions.
 
+Also planned for the first version:
+
+- See changes before importing: how many records will be created and updated, with old and new values. Nothing is saved.
+- Choose what to undo: the whole change, some records or some fields.
+- Import history: file name, who, when and how many records.
+- Download an Excel report of a change.
+- A documented way for other modules to make their own changes undoable.
+
 ## What it does not do
 
 - It cannot undo sent emails, confirmed invoices, stock moves or automatic actions that already ran.
 - It only covers changes made after it is installed.
 - It does not restore deleted records. That is planned for a later version.
+- It does not add new file types to Odoo's import. You keep using Odoo's own CSV and Excel import.
 
 ## Versions
 
