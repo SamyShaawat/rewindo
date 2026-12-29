@@ -1,18 +1,32 @@
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 
 from odoo import fields
 
-from .rules import is_excluded_model, is_secret_field
+from .rules import is_excluded_model, is_recordable_field
 
 # An attribute of the cursor: execute_import() and load() open savepoints, which
 # empty cr.precommit.data when entered and cr.cache too when rolled back.
-ATTR = "rewindo_recorder"
-SKIP_TYPES = ("binary", "one2many", "properties", "properties_definition")
+_ATTR = "rewindo_recorder"
+
+
+def current_recorder(cr):
+    return getattr(cr, _ATTR, None)
+
+
+@contextmanager
+def recording(env, model_name):
+    recorder = Recorder(env.user, model_name)
+    setattr(env.cr, _ATTR, recorder)
+    try:
+        yield recorder
+    finally:
+        delattr(env.cr, _ATTR)
 
 
 def snapshot(record, name):
     """Value of one field of one record, JSON-able and writable back."""
-    # sudo cannot leak: tracked_fields() applies the importing user's field groups
+    # sudo cannot leak: is_recordable_field() applies the importing user's field groups
     # and nobody can read the lines. Without it, record rules could fail the import.
     record = record.sudo()
     field = record._fields[name]
@@ -66,48 +80,57 @@ class Recorder:
             field = records._fields.get(name)
             if not field:
                 continue
-            if (
-                field.type in SKIP_TYPES
-                or callable(field.translate)
-                or is_secret_field(name)
-                or (
-                    field.compute
-                    and not field.store
-                    and not field.inherited
-                    and (field.related or not field.inverse)
-                )
-                # the importing user's groups, even when the write is done in sudo
-                or (field.groups and not self.user.has_groups(field.groups))
-            ):
-                self.skipped.add(name)
-            else:
+            if is_recordable_field(field, self.user):
                 result.append(name)
+            else:
+                self.skipped.add(name)
         return result
 
     def save(self, env, wizard):
         """Create the change of this import, or add this batch to it."""
         env.flush_all()  # pending computations may call write()
-        Model = env[self.model_name]
-        Change = env["rewindo.change"].sudo()
-        Line = env["rewindo.change.line"].sudo()
-        change = Change.search(
-            [
-                ("import_ref", "=", wizard.id),
-                ("user_id", "=", env.uid),
-                ("model_name", "=", self.model_name),
-                ("kind", "=", "import"),
-            ],
-            limit=1,
+        change = self._find_change(env, wizard)
+        to_create, updated = self._merge_updated(env, change)
+        records = env[self.model_name].browse(sorted(self.created)).exists()
+        to_create += self._created_line_vals(records)
+        if not change:
+            if not to_create and not self.side_effects:
+                return
+            change = self._create_change(env, wizard)
+        self._add_totals(change, updated, len(records))
+        env["rewindo.change.line"].sudo().create(
+            [dict(vals, change_id=change.id) for vals in to_create]
         )
+
+    def _find_change(self, env, wizard):
+        """The change made by an earlier batch of this import."""
+        return (
+            env["rewindo.change"]
+            .sudo()
+            .search(
+                [
+                    ("import_ref", "=", wizard.id),
+                    ("user_id", "=", env.uid),
+                    ("model_name", "=", self.model_name),
+                    ("kind", "=", "import"),
+                ],
+                limit=1,
+            )
+        )
+
+    def _merge_updated(self, env, change):
+        """Update the existing lines of the records this batch wrote.
+
+        Return the values of the lines still to create and how much the number of
+        updated records changes.
+        """
+        Model = env[self.model_name]
         touched = [i for i in self.old if i not in self.created]
         lines = {}
         if change:
             domain = [("change_id", "=", change.id), ("res_id", "in", touched)]
+            Line = env["rewindo.change.line"].sudo()
             lines = {line.res_id: line for line in Line.search(domain)}
-
-        def write_date(record):
-            return record.sudo().write_date if Model._log_access else False
-
         to_create = []
         updated = 0
         for res_id in touched:
@@ -115,7 +138,7 @@ class Recorder:
             if line and line.created:
                 record = Model.browse(res_id).exists()
                 if record:
-                    line.recorded_write_date = write_date(record)
+                    line.recorded_write_date = self._write_date(record)
                 continue
             old, new = self.old[res_id], self.new[res_id]
             if line:
@@ -135,20 +158,27 @@ class Recorder:
             else:
                 to_create.append({"res_id": res_id, **vals})
                 updated += 1
-        records = Model.browse(sorted(self.created)).exists()
-        to_create += [
+        return to_create, updated
+
+    def _created_line_vals(self, records):
+        return [
             {
                 "res_id": record.id,
                 "created": True,
-                "recorded_write_date": write_date(record),
+                "recorded_write_date": self._write_date(record),
             }
             for record in records
         ]
 
-        if not change:
-            if not to_create and not self.side_effects:
-                return
-            change = Change.create(
+    @staticmethod
+    def _write_date(record):
+        return record.sudo().write_date if record._log_access else False
+
+    def _create_change(self, env, wizard):
+        return (
+            env["rewindo.change"]
+            .sudo()
+            .create(
                 {
                     "user_id": env.uid,
                     "company_id": env.company.id,
@@ -158,6 +188,10 @@ class Recorder:
                     "file_name": wizard.file_name,
                 }
             )
+        )
+
+    def _add_totals(self, change, updated, created):
+        """Add this batch's counts and skipped fields to the change."""
         side_effects = defaultdict(Counter)
         for source in (change.side_effects or {}, self.side_effects):
             for model_name, counts in source.items():
@@ -165,9 +199,8 @@ class Recorder:
         change.write(
             {
                 "updated_count": change.updated_count + updated,
-                "created_count": change.created_count + len(records),
+                "created_count": change.created_count + created,
                 "side_effects": dict(side_effects),
                 "skipped_fields": sorted(self.skipped | set(change.skipped_fields or [])),
             }
         )
-        Line.create([dict(vals, change_id=change.id) for vals in to_create])
