@@ -5,3 +5,4 @@ All notable changes to this module are listed here. The format follows [Keep a C
 ## [Unreleased]
 
 - Started Rewindo. The earlier bank transfer module was removed.
+- Imports are recorded: the old and new values of updated records, and the records created. Secret fields and technical models are never recorded.
