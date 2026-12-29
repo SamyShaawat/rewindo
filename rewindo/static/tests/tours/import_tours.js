@@ -1,16 +1,13 @@
 import { inputFiles } from "@web/../tests/legacy/utils";
 import { registry } from "@web/core/registry";
+import { openActionsMenu, press } from "./tour_helpers";
 
 // The contacts named here are created by tests/test_import_tours.py.
 
 /** From the contacts list to the preview of an uploaded CSV file. */
 function uploadCsv(lines) {
     return [
-        {
-            content: "Open the actions menu of the contacts list",
-            trigger: ".o_list_view .o_cp_action_menus button",
-            run: "click",
-        },
+        openActionsMenu(),
         {
             content: "Open the import screen",
             trigger: ".o_import_menu",
@@ -31,14 +28,6 @@ function uploadCsv(lines) {
             trigger: ".o_import_file_column_cell",
         },
     ];
-}
-
-function press(label) {
-    return {
-        content: `Press ${label}`,
-        trigger: `button:contains(/^${label}$/)`,
-        run: "click",
-    };
 }
 
 /** Odoo only opens the imported records after the server has answered. */
