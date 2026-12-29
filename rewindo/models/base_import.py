@@ -18,5 +18,7 @@ class BaseImportImport(models.TransientModel):
             result = super().execute_import(fields, columns, options, dryrun=dryrun)
             # load() rolls everything back and returns no ids on error
             if result.get("ids"):
-                rec.save(self.env, self)
+                rec.save(
+                    self.env, "import", import_ref=self.id, file_name=self.file_name
+                )
             return result

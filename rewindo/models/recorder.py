@@ -26,8 +26,8 @@ def recording(env, model_name):
 
 def snapshot(record, name):
     """Value of one field of one record, JSON-able and writable back."""
-    # sudo cannot leak: is_recordable_field() applies the importing user's field groups
-    # and nobody can read the lines. Without it, record rules could fail the import.
+    # sudo cannot leak: is_recordable_field() applies the acting user's field groups
+    # and nobody can read the lines. Without it, record rules could fail the call.
     record = record.sudo()
     field = record._fields[name]
     if field.inherited:
@@ -53,7 +53,7 @@ def snapshot(record, name):
 
 
 class Recorder:
-    """Collects what one execute_import() call changes."""
+    """Collects what one call of the user changes."""
 
     def __init__(self, user, model_name):
         self.user = user
@@ -80,30 +80,32 @@ class Recorder:
                 self.skipped.add(name)
         return result
 
-    def save(self, env, wizard):
-        """Create the change of this import, or add this batch to it."""
+    def save(self, env, kind, import_ref=False, file_name=False):
+        """Create the change of this call, or add this batch to its import."""
         env.flush_all()  # pending computations may call write()
-        change = self._find_change(env, wizard)
+        change = env["rewindo.change"].sudo()
+        if import_ref:
+            change = self._find_change(env, import_ref)
         to_create, updated = self._merge_updated(env, change)
         records = env[self.model_name].browse(sorted(self.created)).exists()
         to_create += self._created_line_vals(records)
         if not change:
             if not to_create and not self.side_effects:
                 return
-            change = self._create_change(env, wizard)
+            change = self._create_change(env, kind, import_ref, file_name)
         self._add_totals(change, updated, len(records))
         env["rewindo.change.line"].sudo().create(
             [dict(vals, change_id=change.id) for vals in to_create]
         )
 
-    def _find_change(self, env, wizard):
+    def _find_change(self, env, import_ref):
         """The change made by an earlier batch of this import."""
         return (
             env["rewindo.change"]
             .sudo()
             .search(
                 [
-                    ("import_ref", "=", wizard.id),
+                    ("import_ref", "=", import_ref),
                     ("user_id", "=", env.uid),
                     ("model_name", "=", self.model_name),
                     ("kind", "=", "import"),
@@ -113,7 +115,7 @@ class Recorder:
         )
 
     def _merge_updated(self, env, change):
-        """Update the existing lines of the records this batch wrote.
+        """Update the existing lines of the records this call wrote.
 
         Return the values of the lines still to create and how much the number of
         updated records changes.
@@ -168,7 +170,7 @@ class Recorder:
     def _write_date(record):
         return record.sudo().write_date if record._log_access else False
 
-    def _create_change(self, env, wizard):
+    def _create_change(self, env, kind, import_ref, file_name):
         return (
             env["rewindo.change"]
             .sudo()
@@ -176,16 +178,16 @@ class Recorder:
                 {
                     "user_id": env.uid,
                     "company_id": env.company.id,
-                    "kind": "import",
+                    "kind": kind,
                     "model_name": self.model_name,
-                    "import_ref": wizard.id,
-                    "file_name": wizard.file_name,
+                    "import_ref": import_ref,
+                    "file_name": file_name,
                 }
             )
         )
 
     def _add_totals(self, change, updated, created):
-        """Add this batch's counts and skipped fields to the change."""
+        """Add this call's counts and skipped fields to the change."""
         side_effects = defaultdict(Counter)
         for source in (change.side_effects or {}, self.side_effects):
             for model_name, counts in source.items():
