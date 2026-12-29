@@ -9,6 +9,7 @@
     "depends": ["base_import"],
     # PORT: 18.0 and 19.0 use ir.model.access.csv and ir.rule instead of ir.access.csv
     "data": ["security/ir.access.csv"],
+    "assets": {"web.assets_tests": ["rewindo/static/tests/tours/**/*"]},
     "installable": True,
     "application": False,
 }
