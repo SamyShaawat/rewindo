@@ -1,6 +1,6 @@
 [flake8]
 max-line-length = 88
-max-complexity = 16
+max-complexity = 10
 # B950 (line length +10%) replaces E501, as in OCA.
 select = C,E,F,W,B,B9
 ignore = E203,E501,W503,B950
