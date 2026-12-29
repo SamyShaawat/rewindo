@@ -9,7 +9,7 @@ Rewindo is an undo button for big mistakes in Odoo. Import the wrong file or cha
 
 ## How it will work
 
-1. Rewindo records imports and bulk edits as they happen.
+1. Rewindo records imports and bulk edits, including bulk archive and unarchive, as they happen.
 2. Before undoing, you see a preview of what will change.
 3. Values that were changed again later are kept, unless you choose otherwise.
 4. It works with your normal Odoo permissions.
