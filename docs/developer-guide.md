@@ -20,7 +20,7 @@ Keep one clone inside each Odoo source checkout, on the branch of the same versi
 git clone --branch <version> https://github.com/SamyShaawat/rewindo.git odoo-<version>/addons/rewindo
 ```
 
-The module will be the folder `rewindo/` inside the clone, so add the clone itself (not the module folder) to `addons_path`.
+The module is the folder `rewindo/` inside the clone, so add the clone itself (not the module folder) to `addons_path`.
 
 ## Running the tests
 
