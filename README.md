@@ -11,7 +11,7 @@ Work happens on the `20.0` branch first; each change is then ported to this bran
 
 ## How it will work
 
-1. Rewindo records imports and bulk edits as they happen.
+1. Rewindo records imports and bulk edits, including bulk archive and unarchive, as they happen.
 2. Before undoing, you see a preview of what will change.
 3. Values that were changed again later are kept, unless you choose otherwise.
 4. It works with your normal Odoo permissions.
