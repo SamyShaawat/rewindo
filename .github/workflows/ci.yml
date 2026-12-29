@@ -47,16 +47,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v7
-      - name: Look for the module
-        id: module
-        run: |
-          if [ -d rewindo ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::module not added yet"
-          fi
       - name: Build the test image (official Odoo image, Chrome and websocket-client for the browser tours)
-        if: steps.module.outputs.present == 'true'
         run: |
           docker build --pull -t odoo-tours - <<EOF
           FROM odoo:$ODOO_VERSION
@@ -68,7 +59,6 @@ jobs:
           USER odoo
           EOF
       - name: Install the module and run its tests
-        if: steps.module.outputs.present == 'true'
         shell: bash  # pipefail, so a failed docker run is not hidden by tee
         run: |
           # Odoo exits 0 even when tests fail, so the log is checked too.
