@@ -1,5 +1,3 @@
-import csv
-import io
 from unittest.mock import patch
 
 from odoo.exceptions import AccessError
@@ -7,40 +5,14 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from ..models import base_import
-from ..models.recorder import ATTR, Recorder, snapshot
-from ..models.rules import is_secret_field
-
-OPTIONS = {
-    "quoting": '"',
-    "separator": ",",
-    "has_headers": True,
-    "encoding": "utf-8",
-    "float_thousand_separator": ",",
-    "float_decimal_separator": ".",
-    "date_format": "%Y-%m-%d",
-    "datetime_format": "%Y-%m-%d %H:%M:%S",
-}
-
-
-def make_import(env, model, columns, rows):
-    out = io.StringIO()
-    writer = csv.writer(out)
-    writer.writerow(columns)
-    writer.writerows(rows)
-    return env["base_import.import"].create(
-        {
-            "res_model": model,
-            # PORT: raw bytes here, 20.0 takes a BinaryBytes
-            "file": out.getvalue().encode(),
-            "file_type": "text/csv",
-            "file_name": "test.csv",
-        }
-    )
-
-
-def do_import(env, model, columns, rows, dryrun=False):
-    wizard = make_import(env, model, columns, rows)
-    return wizard.execute_import(columns, columns, dict(OPTIONS), dryrun=dryrun)
+from ..models.recorder import current_recorder, recording, snapshot
+from .common import (
+    OPTIONS,
+    PARTNER_MANAGER_GROUPS,
+    do_import,
+    make_import,
+    search_changes,
+)
 
 
 @tagged("post_install", "-at_install")
@@ -53,7 +25,7 @@ class TestRecordImport(TransactionCase):
         )
 
     def changes(self):
-        return self.env["rewindo.change"].search([])
+        return search_changes(self.env)
 
     def one_change(self):
         change = self.changes()
@@ -158,11 +130,7 @@ class TestRecordImport(TransactionCase):
             return original(records, vals)
 
         self.patch(Partner, "write", write)
-        user = new_test_user(
-            self.env,
-            "rw_groups",
-            groups="base.group_user,base.group_partner_manager",
-        )
+        user = new_test_user(self.env, "rw_groups", groups=PARTNER_MANAGER_GROUPS)
         partner = self.partners[0]
         do_import(
             self.env(user=user),
@@ -206,7 +174,7 @@ class TestRecordImport(TransactionCase):
             )
         self.assertFalse(result.get("ids"))
         self.assertFalse(self.changes())
-        self.assertFalse(hasattr(self.env.cr, ATTR))
+        self.assertIsNone(current_recorder(self.env.cr))
 
     def test_exception(self):
         Partner = self.env.registry["res.partner"]
@@ -225,7 +193,7 @@ class TestRecordImport(TransactionCase):
                 [[self.partners[0].id, "New town"]],
             )
         self.assertFalse(self.changes())
-        self.assertFalse(hasattr(self.env.cr, ATTR))
+        self.assertIsNone(current_recorder(self.env.cr))
 
     def test_pending_precommit_callback(self):
         # the first savepoint runs it and empties cr.precommit.data
@@ -286,12 +254,18 @@ class TestRecordImport(TransactionCase):
         self.assertEqual(change.line_ids.res_id, records[0].id)
         self.assertEqual(change.line_ids.recorded_write_date, records[0].write_date)
 
+    def _import_patched(self, env, model, columns, rows, recorded=True):
+        """Import with an empty cache, recorded or not whatever the model is."""
+        self.env.flush_all()
+        self.env.invalidate_all()
+        with patch.object(base_import, "is_excluded_model", return_value=not recorded):
+            return do_import(env, model, columns, rows)
+
     def test_inherited_field(self):
         user = new_test_user(self.env, "rw_inherit", name="RW before")
-        with patch.object(base_import, "is_excluded_model", return_value=False):
-            result = do_import(
-                self.env, "res.users", [".id", "name"], [[user.id, "RW after"]]
-            )
+        result = self._import_patched(
+            self.env, "res.users", [".id", "name"], [[user.id, "RW after"]]
+        )
         self.assertTrue(result["ids"], result["messages"])
         line = self.one_change().line_ids
         self.assertEqual(line.res_id, user.id)
@@ -327,20 +301,11 @@ class TestRecordImport(TransactionCase):
                 "perm_unlink": False,
             }
         )
-        return new_test_user(
-            self.env,
-            "rw_restricted",
-            groups="base.group_user,base.group_partner_manager",
-        )
+        return new_test_user(self.env, "rw_restricted", groups=PARTNER_MANAGER_GROUPS)
 
     def _import_as(self, user, columns, rows, recorded=True, model="res.partner"):
         env = self.env(user=user)
-        self.env.flush_all()
-        self.env.invalidate_all()
-        with patch.object(
-            base_import, "is_excluded_model", return_value=not recorded
-        ):
-            result = do_import(env, model, columns, rows)
+        result = self._import_patched(env, model, columns, rows, recorded)
         self.assertTrue(result["ids"], result["messages"])
         return self.env[model].browse(result["ids"])
 
@@ -383,17 +348,13 @@ class TestRecordImport(TransactionCase):
         )
         env = self.env(user=user)
         for record, recorded in ((control, False), (tag, True)):
-            self.env.flush_all()
-            self.env.invalidate_all()
-            with patch.object(
-                base_import, "is_excluded_model", return_value=not recorded
-            ):
-                result = do_import(
-                    env,
-                    "res.partner.category",
-                    [".id", "name"],
-                    [[record.id, "RW hidden"]],
-                )
+            result = self._import_patched(
+                env,
+                "res.partner.category",
+                [".id", "name"],
+                [[record.id, "RW hidden"]],
+                recorded,
+            )
             self.assertEqual(result["ids"], record.ids, result["messages"])
         line = self.one_change().line_ids
         self.assertEqual(line.old, {"name": {"en_US": "RW tag"}})
@@ -433,12 +394,8 @@ class TestRecordImport(TransactionCase):
             as_user = partner.with_user(user)
             if user_read_first:
                 self.assertEqual(as_user.category_id.ids, seen.ids)
-            recorder = Recorder(user, "res.partner")
-            setattr(self.env.cr, ATTR, recorder)
-            try:
+            with recording(as_user.env, "res.partner") as recorder:
                 as_user.write({"category_id": [(6, 0, other.ids)]})
-            finally:
-                delattr(self.env.cr, ATTR)
             self.env.flush_all()
             self.env.invalidate_all()
             self.assertEqual(
@@ -446,99 +403,7 @@ class TestRecordImport(TransactionCase):
             )
             self.assertEqual(partner.category_id, hidden + other)
 
-    def test_secret_names(self):
-        for name in (
-            "password",
-            "new_PassWord",
-            "passphrase",
-            "client_secret",
-            "access_token",
-            "credential_ids",
-            "api_key",
-            "apikey",
-            "private_key",
-            "privatekey",
-            "key",
-            "key_hash",
-            "card_pin",
-            "cvc",
-            "card_cvv",
-        ):
-            self.assertTrue(is_secret_field(name), name)
-        for name in ("keyword", "monkey", "shipping", "pinned", "name"):
-            self.assertFalse(is_secret_field(name), name)
-
-    def test_excluded_models(self):
-        user = new_test_user(self.env, "rw_target")
-        result = do_import(
-            self.env, "res.users", [".id", "name"], [[user.id, "RW renamed"]]
-        )
-        self.assertTrue(result["ids"], result["messages"])
-        result = do_import(
-            self.env, "ir.config_parameter", ["key", "value"], [["rw.test", "1"]]
-        )
-        self.assertTrue(result["ids"], result["messages"])
-        self.assertFalse(self.changes())
-
     def test_normal_write_is_not_recorded(self):
         self.partners.write({"city": "New town"})
         self.env["res.partner"].create({"name": "RW other"})
         self.assertFalse(self.changes())
-
-
-@tagged("post_install", "-at_install")
-class TestChangeAccess(TransactionCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.company = cls.env.company
-        cls.other_company = cls.env["res.company"].create({"name": "RW company B"})
-        groups = "base.group_user,base.group_partner_manager"
-        cls.user_a = new_test_user(cls.env, "rw_a", groups=groups)
-        cls.user_b = new_test_user(cls.env, "rw_b", groups=groups)
-        cls.user_a.company_ids |= cls.other_company
-        partner = cls.env["res.partner"].create({"name": "RW access"})
-        do_import(
-            cls.env(user=cls.user_a),
-            "res.partner",
-            [".id", "city"],
-            [[partner.id, "New town"]],
-        )
-        cls.change = cls.env["rewindo.change"].search([])
-
-    def visible(self, user, companies=None):
-        env = self.env(user=user)
-        if companies:
-            env = env(context={"allowed_company_ids": companies.ids})
-        return env["rewindo.change"].search([])
-
-    def test_only_own_changes_of_allowed_companies(self):
-        self.assertEqual(len(self.change), 1)
-        self.assertEqual(self.visible(self.user_a), self.change)
-        self.assertFalse(self.visible(self.user_b))
-        self.assertFalse(self.visible(self.user_a, self.other_company))
-        with self.assertRaises(AccessError):
-            self.change.with_user(self.user_b).read(["model_name"])
-
-    def test_no_direct_access_to_lines(self):
-        for user in (self.user_a, self.env.ref("base.user_admin")):
-            with self.assertRaises(AccessError):
-                self.env(user=user)["rewindo.change.line"].search([])
-            with self.assertRaises(AccessError):
-                self.change.line_ids.with_user(user).read(["old"])
-
-    def test_no_create_write_unlink(self):
-        change = self.change.with_user(self.user_a)
-        with self.assertRaises(AccessError):
-            change.write({"model_name": "res.country"})
-        with self.assertRaises(AccessError):
-            change.unlink()
-        with self.assertRaises(AccessError):
-            change.create(
-                {
-                    "user_id": self.user_a.id,
-                    "company_id": self.company.id,
-                    "kind": "import",
-                    "model_name": "res.partner",
-                }
-            )
